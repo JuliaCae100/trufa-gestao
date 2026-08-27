@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+		<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>TrufaGestão | Gestão de Vendas</title>
+		<link rel="stylesheet" href="styles.css" />
+		<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+	</head>
+	<body>
+		<header class="topbar">
+			<div class="brand">TrufaGestão</div>
+			<nav class="nav-links">
+				<a href="#painel">Painel</a>
+				<a href="#vendas">Vendas</a>
+				<a href="#cadastro">Cadastrar</a>
+			</nav>
+		</header>
+
+		<main>
+			<section id="authSection" class="auth-card card">
+				<div class="card-header">
+					<h3>Bem-vindo à TrufaGestão</h3>
+					<span>Use seu login individual</span>
+				</div>
+				<p class="auth-help">
+					O acesso é sincronizado entre aparelhos e respeita as permissões do perfil do usuário.
+				</p>
+
+				<div class="auth-grid">
+					<div class="auth-panel">
+						<h4>Entrar</h4>
+						<form id="loginForm" class="auth-form">
+							<label>
+								E-mail
+								<input id="loginEmail" type="email" placeholder="seu@email.com" required />
+							</label>
+							<label>
+								Senha
+								<input id="loginPassword" type="password" placeholder="Sua senha" required />
+							</label>
+							<button class="btn btn-primary" type="submit">Entrar</button>
+						</form>
+					</div>
+
+					<!-- Cadastro público removido: criação de contas é feita somente pelo proprietário -->
+				</div>
+
+				<p id="authStatus" class="status-text"></p>
+			</section>
+
+			<section id="appShell" class="hidden">
+				<section class="hero">
+					<div class="hero-copy">
+						<p class="eyebrow">Gestão de vendas</p>
+						<h1>Gerenciamento de vendas, estoque e produção para facilitação do seu gerenciamento de lucro e despesas</h1>
+						<p class="hero-text">
+							Nunca deixe de fazer trufas para Júlia e a Renata e tenha sempre o controle do seu dinheiro
+						</p>
+						<div class="hero-actions">
+							<a href="#painel" class="btn btn-primary">Ver painel</a>
+							<a href="#cadastro" class="btn btn-secondary">Nova venda</a>
+						</div>
+					</div>
+
+					<div class="hero-card">
+						<div class="card-header">
+							<h2>Seu acesso</h2>
+							<button id="logoutBtn" class="btn btn-secondary small">Sair</button>
+						</div>
+						<div class="profile-box">
+							<p id="userName" class="profile-name">Usuário</p>
+							<span id="roleBadge" class="role-badge">SELLER</span>
+						</div>
+						<p id="accessNote" class="goal-text">Carregando permissões…</p>
+					</div>
+				</section>
+
+				<section id="painel" class="stats-grid">
+					<article class="card stat-card">
+						<p>Receita total</p>
+						<h3 id="revenueValue">R$ 0</h3>
+					</article>
+					<article class="card stat-card">
+						<p>Vendas registradas</p>
+						<h3 id="salesCount">0</h3>
+					</article>
+					<article class="card stat-card">
+						<p>Lucro total</p>
+						<h3 id="profitValue">R$ 0</h3>
+					</article>
+					<article class="card stat-card">
+						<p>Despesas totais</p>
+						<h3 id="totalExpenseValue">R$ 0</h3>
+					</article>
+				</section>
+
+				<section class="dashboard-grid">
+					<article class="card chart-card">
+						<div class="card-header">
+							<h3>Vendas semanal</h3>
+							<span>Atualização em tempo real</span>
+						</div>
+						<div class="bars">
+							<div class="bar-group">
+								<div class="bar-fill" data-day="1" style="height: 12%" title="R$ 0"></div>
+								<span>Seg</span>
+							</div>
+							<div class="bar-group">
+								<div class="bar-fill" data-day="2" style="height: 12%" title="R$ 0"></div>
+								<span>Ter</span>
+							</div>
+							<div class="bar-group">
+								<div class="bar-fill" data-day="3" style="height: 12%" title="R$ 0"></div>
+								<span>Qua</span>
+							</div>
+							<div class="bar-group">
+								<div class="bar-fill" data-day="4" style="height: 12%" title="R$ 0"></div>
+								<span>Qui</span>
+							</div>
+							<div class="bar-group">
+								<div class="bar-fill" data-day="5" style="height: 12%" title="R$ 0"></div>
+								<span>Sex</span>
+							</div>
+							<div class="bar-group">
+								<div class="bar-fill" data-day="6" style="height: 12%" title="R$ 0"></div>
+								<span>Sáb</span>
+							</div>
+							<div class="bar-group">
+								<div class="bar-fill" data-day="7" style="height: 12%" title="R$ 0"></div>
+								<span>Dom</span>
+							</div>
+						</div>
+					</article>
+
+					<article id="vendas" class="card table-card">
+						<div class="card-header">
+							<h3>Últimas vendas</h3>
+							<div class="card-header-actions">
+								<span id="salesMeta">Atualizando…</span>
+								<button id="clearSalesBtn" class="action-btn delete owner-only hidden" type="button">Limpar vendas</button>
+							</div>
+						</div>
+						<table>
+							<thead>
+								<tr>
+									<th>Cliente</th>
+									<th>Sabor</th>
+									<th>Valor</th>
+									<th>Local</th>
+								</tr>
+							</thead>
+							<tbody id="salesTableBody"></tbody>
+						</table>
+					</article>
+				</section>
+
+				<section id="cadastro" class="card form-card">
+					<div class="card-header">
+						<h3>Registrar nova venda</h3>
+						<span>Sincroniza para todos os aparelhos</span>
+					</div>
+					<form id="saleForm">
+						<div class="form-row">
+							<label>
+								Cliente
+								<input id="client" name="client" type="text" placeholder="Nome do cliente" required />
+							</label>
+							<label>
+								Sabor da trufa
+								<input id="product" name="product" type="text" placeholder="Ex.: Morango, Ninho ou Brigadeiro" required />
+							</label>
+						</div>
+						<div class="form-row">
+							<label>
+								Quantidade
+								<input id="quantity" name="quantity" class="numeric-input" type="text" inputmode="numeric" pattern="[0-9]+" min="1" value="1" required />
+							</label>
+							<label>
+								Valor
+								<input id="amount" name="amount" class="numeric-input decimal-input" type="text" inputmode="decimal" pattern="[0-9]+([.,][0-9]{1,2})?" min="1" step="0.01" placeholder="0.00" required />
+							</label>
+						</div>
+						<div class="form-row">
+							<label>
+								Pagamento
+								<select id="paymentMethod" name="paymentMethod">
+									<option value="Pix">Pix</option>
+									<option value="Dinheiro">Dinheiro</option>
+									<option value="Fiado">Fiado</option>
+								</select>
+							</label>
+							<label>
+								Status
+								<select id="status" name="status">
+									<option value="Pago">Pago</option>
+									<option value="Pendente">Pendente</option>
+								</select>
+							</label>
+						</div>
+						<button class="btn btn-primary" type="submit">Salvar venda</button>
+					</form>
+					<p id="saleStatus" class="status-text"></p>
+				</section>
+
+				<section id="teamPanel" class="card form-card owner-only hidden">
+					<div class="card-header">
+						<h3>Equipe e permissões</h3>
+						<span>Visível apenas para o proprietário</span>
+					</div>
+					<p class="helper-text">
+						O proprietário pode cadastrar usuários diretamente aqui (login local salvo no navegador).
+					</p>
+					<form id="ownerUserForm" class="inline-form compact-form">
+						<input id="ownerUserName" name="ownerUserName" type="text" placeholder="Nome completo" required />
+						<input id="ownerUserEmail" name="ownerUserEmail" type="email" placeholder="E-mail" required />
+						<input id="ownerUserPassword" name="ownerUserPassword" type="password" placeholder="Senha" required />
+						<select id="ownerUserRole" name="ownerUserRole">
+							<option value="seller">Vendedor</option>
+							<option value="owner">Proprietário</option>
+						</select>
+						<button class="btn btn-primary" type="submit">Adicionar usuário</button>
+					</form>
+					<ul id="ownerUsersList" class="list-box"></ul>
+				</section>
+
+				<section class="dashboard-grid">
+					<article class="card">
+						<div class="card-header">
+							<h3>Estoque de sabores</h3>
+							<span>Atualizado automaticamente pela produção e pelas vendas</span>
+						</div>
+						<ul id="stockList" class="list-box"></ul>
+					</article>
+
+					<article class="card owner-only">
+						<div class="card-header">
+							<h3>Produção</h3>
+							<span>Quantidade produzida hoje</span>
+						</div>
+						<form id="productionForm" class="inline-form compact-form">
+							<input id="productionName" name="productionName" type="text" placeholder="Sabor da trufa" required />
+							<input id="productionQuantity" name="productionQuantity" class="numeric-input" type="text" inputmode="numeric" pattern="[0-9]+" min="0" placeholder="Quantidade" required />
+							<button class="btn btn-primary" type="submit">Adicionar produção</button>
+						</form>
+						<ul id="productionList" class="list-box"></ul>
+					</article>
+
+					<article class="card owner-only">
+						<div class="card-header">
+							<h3>Despesas</h3>
+							<span>Gastos do período</span>
+						</div>
+						<form id="expenseForm" class="inline-form compact-form">
+							<input id="expenseName" name="expenseName" type="text" placeholder="Descrição da despesa" required />
+							<input id="expenseValue" name="expenseValue" class="numeric-input decimal-input" type="text" inputmode="decimal" pattern="[0-9]+([.,][0-9]{1,2})?" min="0" step="0.01" placeholder="Valor" required />
+							<button class="btn btn-primary" type="submit">Adicionar despesa</button>
+						</form>
+						<ul id="expenseList" class="list-box"></ul>
+					</article>
+				</section>
+			</section>
+		</main>
+
+		<script src="config.js"></script>
+		<script src="script.js"></script>
+	</body>
+</html>
